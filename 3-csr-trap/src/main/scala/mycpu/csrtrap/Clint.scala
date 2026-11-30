@@ -103,7 +103,7 @@ class Clint(tickDivisor: Int = 1) extends Module {
   val mtime_after_write = WireDefault(mtime)
 
   when(write && at(MtimeLo)){
-    mtime_after_write := Cawt(mtime(63, 32), wdata)
+    mtime_after_write := Cat(mtime(63, 32), wdata)
   }
   .elsewhen(write && at(MtimeHi)){
     mtime_after_write := Cat(wdata, mtime(31, 0))
