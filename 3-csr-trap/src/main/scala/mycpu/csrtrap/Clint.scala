@@ -93,7 +93,29 @@ class Clint(tickDivisor: Int = 1) extends Module {
   // timer interrupt is pending, from the two 64-bit registers alone, so it needs no acknowledge
   // (handout §T3.5; bootcamp 2.4 for `Cat` and bit ranges; Privileged spec §3.2.1, "Machine
   // Timer Registers", for when the interrupt is pending).
-  ?
+  when(write && at(MtimecmpLo)){
+    mtimecmp := Cat(mtimecmp(63, 32), wdata)
+  }
+  .elsewhen(write && at(MtimecmpHi)){
+    mtimecmp := Cat(wdata, mtimecmp(31, 0))
+  }
+
+  val mtime_after_write = WireDefault(mtime)
+
+  when(write && at(MtimeLo)){
+    mtime_after_write := Cawt(mtime(63, 32), wdata)
+  }
+  .elsewhen(write && at(MtimeHi)){
+    mtime_after_write := Cat(wdata, mtime(31, 0))
+  }
+
+  mtime := Mux(
+    tick,
+    mtime_after_write + 1.U,
+    mtime_after_write
+  )
+
+  io.mtip := mtime >= mtimecmp
 }
 
 object Clint {
