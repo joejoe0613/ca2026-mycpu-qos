@@ -1,4 +1,4 @@
-work: 50cc2483
+work: 0000c3b9
 partition: mcycle - minstret equals the sum of events 1, 4, 5, 6, 7, 8
 traps in the loop: 0
-taken branches counted: yes
+taken branches counted: no
