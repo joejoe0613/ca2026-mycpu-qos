@@ -268,7 +268,8 @@ class CPU(
   // that a trap removes from EX (its own interrupt, or an older instruction's exception) leaves
   // no division behind; it is fetched again and divides from the beginning. Mind which signals
   // `kill` may depend on (handout §T4.4).
-  ?
+  execute.io.valid := ex.valid && !div_held
+  execute.io.kill  := trap || mret_commit
   execute.io.pc       := e.pc
   execute.io.decoded  := e.d
   execute.io.m        := e.m
