@@ -60,7 +60,14 @@ object Stage {
     // what a stall and a cancellation that meet require (work it out in handout §T4.1; `StageSpec`
     // checks it). A flush bubble is counted as a flush (its `bubble` is `flushEvent`). `bits` of
     // a bubble mean nothing (bootcamp 5.6, `Stage`).
-    ?
+    when(flush){
+      r := empty
+      r.bubble := flushEvent
+    }.elsewhen(enable){
+      r := next
+    } .elsewhen(!enable && !flush){
+      r := r
+    }
     r
   }
 }
