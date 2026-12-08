@@ -499,7 +499,8 @@ class CPU(
   // which the serialization of exercise 4.4 provides, and what the fetch unit holds or has
   // requested may be stale: the instructions after the fence.i are fetched again (Unprivileged
   // spec, "Zifencei"; T4-07; handout §T4.7).
-  ?
+  id_fencei := id_issue && fencei
+  id_target := Mux(id_fencei, head.bits.pc + 4.U, id_branch.bits)
   val halt        = trap || mret_commit // every younger instruction is canceled
   val id_redirect = Wire(Bool())        // ID redirects the fetch unit: a branch resolved there, or a fence.i
   // [CA26: Exercise 4.3] Flushes and redirects, FENCE.I included
@@ -509,8 +510,18 @@ class CPU(
   // MEM, a taken branch or jump in EX, one resolved in ID and a fence.i each cancel exactly the
   // instructions younger than themselves, wherever those are, and the fetch goes on from the new
   // address (`id_target` for ID's). An older stage's redirect wins (handout §T4.4).
-  ?
+  flush.io.redirect := ex_redirect
+  flush.io.halt := halt
 
+  flush_id_ex := flush.io.flushIdEx
+  flush_ex_mem := flush.io.flushExMem
+
+  id_redirect := id_taken || id_fencei
+
+  fetch.io.redirect.valid := halt || id_redirect || ex_redirect
+  fetch.io.redirect.bits  := Mux(trap, csr.io.trap.handler_pc,
+                             Mux(mret_commit, csr.io.mret.pc,
+                             Mux(ex_redirect, ex_target, id_target)))
   // ======== the counters' view of the cycle (T3-04)
   val status = classifier.io.status
   val bubble = mem.bubble
