@@ -174,8 +174,28 @@ class Vga(pixelDiv: Int = 2, pixelShift: Int = 0, mutant: Option[String] = None)
   // begins. `vblank_start` is high in the one cycle, a `tick` cycle, whose step takes the scan
   // out of the last pixel of the last visible line (VESA 640x480@60 timing; bootcamp 2.4 for
   // counters and widths; handout §T5.6).
-  ?
+  when(tick){
+    when(h === (HTotal - 1).U) {
+      h := 0.U
 
+      when(v === (VTotal - 1).U) {
+        v := 0.U
+      }.otherwise {
+        v := v + 1.U
+      }
+
+    }.otherwise {
+      h := h + 1.U
+    }
+  }
+
+  h_active := h < HVisible.U
+  v_active := v < VVisible.U
+
+  hsync := !((h >= (HVisible + HFront).U) && (h < (HVisible + HFront + HSync).U))
+  vsync := !((v >= (VVisible + VFront).U) && (v < (VVisible + VFront + VSync).U))
+
+  vblank_start := tick && (h === (HTotal - 1).U) && (v === (VVisible - 1).U)
   // The picture's pipeline stage. The framebuffer memory is read once per pixel, in the cycle
   // with `tick`, for the pixel at (`h`, `v`), and the word read is registered in `pixel_word`
   // together with the place of the pixel in that word, `pixel_lane` (0 for bits [3:0]). So the
