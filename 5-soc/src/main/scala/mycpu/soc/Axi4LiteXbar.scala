@@ -84,7 +84,14 @@ class Axi4LiteDecoder(regions: Seq[Region], mutant: Option[String] = None) exten
   // no region (`ar_none`, remembered in `r_none`) is taken at once, reaches no slave, and is
   // answered here, a cycle later at the earliest, with data 0 and the response `unmapped_resp`
   // (AMBA AXI4-Lite spec §A3.4.4; bootcamp 2.3 for `Mux1H`; handout §T5.3).
-  ?
+  val selectedReady = Mux1H(ar_hit, io.slaves.map(_.ar.ready))
+  val selectedVadid = Mux1H(r_sel, io.slaves.map(_.r.valid))
+  val selectedData = Mux1H(r_sel, io.slaves.map(_.r.bits.data))
+  val selectedResp = Mux1H(r_sel, io.slaves.map(_.r.bits.resp))
+  io.master.ar.ready := ar_open && (ar_none || selectedReady)
+  io.master.r.valid := r_active && (r_none || selectedVadid)
+  io.master.r.bits.data := Mux(r_none, 0.U, selectedData)
+  io.master.r.bits.resp := Mux(r_none, unmapped_resp, selectedResp)
 
   // ---- writes: the current write lasts from its first AW or W transfer to its B transfer
   val aw_sent = RegInit(false.B)               // its AW was taken
@@ -118,7 +125,14 @@ class Axi4LiteDecoder(regions: Seq[Region], mutant: Option[String] = None) exten
   // (`b_due`, `w_sel`). A write to an address in no region (`aw_none`, `w_lost`, `w_none`) has
   // its AW and W taken at once, reaches no slave, and is answered here with `unmapped_resp`
   // (AMBA AXI4-Lite spec §A3.3.1 and §A3.4.4; handout §T5.3).
-  ?
+  val selectedAwReady = Mux1H(aw_hit, io.slaves.map(_.aw.ready))
+  val selectedWReady = Mux1H(w_hit, io.slaves.map(_.w.ready))
+  val selectedBValid = Mux1H(w_sel, io.slaves.map(_.b.valid))
+  val selectedBResp = Mux1H(w_sel, io.slaves.map(_.b.bits.resp))
+  io.master.aw.ready := aw_open && (aw_none || selectedAwReady)
+  io.master.w.ready  := w_open && w_known && (w_lost || selectedWReady)
+  io.master.b.valid := b_due && (w_none || selectedBValid)
+  io.master.b.bits.resp := Mux(w_none, unmapped_resp, selectedBResp)
 }
 
 /** Two masters to one slave, with a fixed priority: `io.high` before `io.low` (the crossbar
