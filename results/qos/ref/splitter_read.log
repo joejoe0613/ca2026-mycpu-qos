@@ -1,0 +1,33 @@
+  AR addr=00001000 beats=4
+PASS beats=4 cap=4 fragments=1 upstream_last=1
+  AR addr=00001000 beats=4
+  AR addr=00001010 beats=4
+  AR addr=00001020 beats=4
+  AR addr=00001030 beats=4
+PASS beats=16 cap=4 fragments=4 upstream_last=1
+  AR addr=00001000 beats=4
+  AR addr=00001010 beats=4
+  AR addr=00001020 beats=2
+PASS beats=10 cap=4 fragments=3 upstream_last=1
+  AR addr=00001000 beats=1
+  AR addr=00001004 beats=1
+  AR addr=00001008 beats=1
+  AR addr=0000100c beats=1
+  AR addr=00001010 beats=1
+  AR addr=00001014 beats=1
+  AR addr=00001018 beats=1
+  AR addr=0000101c beats=1
+  AR addr=00001020 beats=1
+  AR addr=00001024 beats=1
+  AR addr=00001028 beats=1
+  AR addr=0000102c beats=1
+  AR addr=00001030 beats=1
+  AR addr=00001034 beats=1
+  AR addr=00001038 beats=1
+  AR addr=0000103c beats=1
+PASS beats=16 cap=1 fragments=16 upstream_last=1
+PASS 4/4 directed read cases
+- /home/bb613/projects/ca2026-mycpu-qos/tools/qos/ref/tb_splitter.sv:109: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.046 2026-02-28
+- Verilator: $finish at 905ns; walltime 0.001 s; speed 670.663 us/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 7 MB
