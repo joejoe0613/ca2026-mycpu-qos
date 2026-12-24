@@ -1,0 +1,15 @@
+C0 upstream_beats=8 upstream_RLAST=1 last_at=8
+PASS control fixed limit
+C1 stall t=325 ns WVALID=1 WREADY=0 WLAST=0
+C1 stall t=335 ns WVALID=1 WREADY=0 WLAST=0
+C1 stall t=345 ns WVALID=1 WREADY=0 WLAST=0
+C1 first_stall_last=0 accepted_last=1 changed_through_accept=1
+C2 upstream_beats=8 upstream_RLAST=0 last_at=0
+C3 upstream_beats=8 upstream_RLAST=1 last_at=8
+PASS C3 R held 3 cycles at beats 4 and 8
+PASS C4 B held 3 cycles, upstream_B=1
+DONE C1-C4 observations=2 (inspect C1 and C2)
+- /home/bb613/projects/ca2026-mycpu-qos/tools/qos/ref/tb_splitter_corner.sv:204: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.046 2026-02-28
+- Verilator: $finish at 1us; walltime 0.002 s; speed 698.541 us/s
+- Verilator: cpu 0.002 s on 1 threads; allocated 7 MB
