@@ -1,0 +1,21 @@
+[PASS] C01 Initial reload | budget=64 period=8 spent=0
+[PASS] C02 Normal consumption | budget=48 period=7 spent=0
+[PASS] C03 No handshake | budget=48 period=6 spent=0
+[PASS] C04 Disabled counter | budget=48 period=6 spent=0
+[PASS] C05 Period abort | budget=48 period=8 spent=0
+[PASS] C06 Exact exhaustion | budget=0 period=7 spent=1
+[PASS] C07a Period reaches zero | budget=0 period=0 spent=1
+[PASS] C07b Budget reload | budget=64 period=8 spent=0
+[PASS] C08a Remaining eight bytes | budget=8 period=7 spent=0
+[PASS] C08b Budget underflow | budget=248 period=6 spent=1
+[PASS] C09 Exhausted hold | budget=248 period=5 spent=1
+[PASS] C10a Recover from underflow | budget=64 period=8 spent=0
+[PASS] C10b Reload boundary | budget=64 period=0 spent=0
+[PASS] C10c Reload priority | budget=64 period=8 spent=0
+------------------------------------
+ALL 14 CHECKS PASSED
+------------------------------------
+- /home/bb613/projects/ca2026-mycpu-qos/reference/axi_rt/tb/tb_rt_counter.sv:158: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.046 2026-02-28
+- Verilator: $finish at 376ns; walltime 0.000 s; speed 758.785 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 7 MB
