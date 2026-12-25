@@ -65,11 +65,13 @@ module tb_ref;
 
   `include "budget_cases.svh"
 
+  `include "integrated_cases.svh"
+
   // Samples before the counter update. The following row shows its effect.
   always @(posedge clk) begin
     cycle<=cycle+1;
     if (rst_n) begin
-      if (!budget_mode) $fdisplay(fd,"%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%h,%0d,%b,%0d,%b,%0d,%0d,%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b",
+      if (!budget_mode && !integrated_mode) $fdisplay(fd,"%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%h,%0d,%b,%0d,%b,%0d,%0d,%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b",
         cycle,$time,case_id,enable_rt,bypassed,imtu,isolated,isolate,
         up_ar_fire,dn_ar_fire,dn_aw_fire,dn_addr,dn_len,ar_event,ar_event?ar_bytes:0,
         aw_event,aw_event?aw_bytes:0,r_left,w_left,r_period,w_period,r_spent,w_spent,
@@ -208,9 +210,16 @@ module tb_ref;
   initial begin
     $timeformat(-9,0," ns",0);
     budget_mode=$test$plusargs("budget");
-    if (budget_mode) $dumpfile("budget.vcd");
+    integrated_mode=$test$plusargs("integrated");
+    if (integrated_mode) $dumpfile("integrated.vcd");
+    else if (budget_mode) $dumpfile("budget.vcd");
     else $dumpfile("unit_smoke.vcd");
     $dumpvars(0,tb_ref);
+    if (integrated_mode) begin
+      run_integrated();
+      $finish;
+      forever @(posedge clk);
+    end
     if (budget_mode) begin
       fd=$fopen("budget.csv","w");
       if(fd==0) $fatal(1,"Cannot open budget.csv");

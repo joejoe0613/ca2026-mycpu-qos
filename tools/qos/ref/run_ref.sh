@@ -3,7 +3,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 mode=${1:-unit}
-[[ "$mode" == unit || "$mode" == budget ]] || exit 2
+[[ "$mode" == unit || "$mode" == budget || "$mode" == integrated ]] || exit 2
 out="$root/build/qos/ref/$mode"
 mkdir -p "$out"
 cd "$root/externals/axi_rt"
@@ -28,6 +28,13 @@ verilator --binary --timing --assert --trace -Wno-fatal -j 2 \
   exit 1
 }
 cd "$out"
+if [[ "$mode" == integrated ]]; then
+  ./obj/Vtb_ref +integrated | tee integrated.log
+  grep -q "^DONE D1-D4" integrated.log
+  python3 "$here/check_integrated.py" integrated.csv | tee -a integrated.log
+  echo "Output: $out/{integrated.csv,integrated.vcd,integrated.log,build.log}"
+  exit 0
+fi
 if [[ "$mode" == budget ]]; then
   ./obj/Vtb_ref +budget | tee budget.log
   grep -q '^DONE B1-B4' budget.log

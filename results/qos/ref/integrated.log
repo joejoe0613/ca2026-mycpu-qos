@@ -1,0 +1,18 @@
+START case 1 t=170 ns bypass=0 imtu=1 budget=240
+D1 W=8 downstream_B=2 upstream_B=1 stalls=3
+START case 2 t=540 ns bypass=0 imtu=1 budget=240
+D2 W=36 downstream_B=9 upstream_B=1 stalls=3
+START case 3 t=1460 ns bypass=0 imtu=1 budget=240
+D3 AR=2 beats=8 upstream_RLAST=1
+START case 4 t=1770 ns bypass=0 imtu=1 budget=240
+D4 AR=2 beats=8 upstream_RLAST=0
+DONE D1-D4
+- /home/bb613/projects/ca2026-mycpu-qos/tools/qos/ref/tb_ref.sv:220: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.046 2026-02-28
+- Verilator: $finish at 2us; walltime 0.010 s; speed 182.662 us/s
+- Verilator: cpu 0.011 s on 1 threads; allocated 7 MB
+D1 285..315 ns WREADY=0001 WLAST=1111
+D2 895..925 ns WREADY=0001 WLAST=0001
+D3 1485..1555 ns upstream RLAST beats=[8]
+D4 1795..1865 ns upstream RLAST beats=[]
+MATCH 4/4 reference traces (D2 WLAST changed, D4 missing RLAST)
