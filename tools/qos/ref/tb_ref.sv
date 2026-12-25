@@ -67,11 +67,14 @@ module tb_ref;
 
   `include "integrated_cases.svh"
 
+  bit sweep_mode;
+  `include "sweep_cases.svh"
+
   // Samples before the counter update. The following row shows its effect.
   always @(posedge clk) begin
     cycle<=cycle+1;
     if (rst_n) begin
-      if (!budget_mode && !integrated_mode) $fdisplay(fd,"%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%h,%0d,%b,%0d,%b,%0d,%0d,%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b",
+      if (!sweep_mode && !budget_mode && !integrated_mode) $fdisplay(fd,"%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%h,%0d,%b,%0d,%b,%0d,%0d,%0d,%0d,%0d,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b,%b",
         cycle,$time,case_id,enable_rt,bypassed,imtu,isolated,isolate,
         up_ar_fire,dn_ar_fire,dn_aw_fire,dn_addr,dn_len,ar_event,ar_event?ar_bytes:0,
         aw_event,aw_event?aw_bytes:0,r_left,w_left,r_period,w_period,r_spent,w_spent,
@@ -95,7 +98,7 @@ module tb_ref;
     if (bypassed != (!active) || isolate || isolated) $fatal(1,"Mode not ready");
     if (regulate && (r_left!=budget || w_left!=budget || r_period<32))
       $fatal(1,"Budget or period initialization error");
-    $display("START case %0d t=%0t bypass=%b imtu=%b budget=%0d",id,$time,bypassed,imtu,budget);
+    if (!sweep_mode) $display("START case %0d t=%0t bypass=%b imtu=%b budget=%0d",id,$time,bypassed,imtu,budget);
   endtask
 
   task automatic drain;
@@ -211,6 +214,12 @@ module tb_ref;
     $timeformat(-9,0," ns",0);
     budget_mode=$test$plusargs("budget");
     integrated_mode=$test$plusargs("integrated");
+    sweep_mode=$test$plusargs("sweep");
+    if (sweep_mode) begin
+      run_sweep();
+      $finish;
+      forever @(posedge clk);
+    end
     if (integrated_mode) $dumpfile("integrated.vcd");
     else if (budget_mode) $dumpfile("budget.vcd");
     else $dumpfile("unit_smoke.vcd");
@@ -246,5 +255,8 @@ module tb_ref;
     $display("PASS 5/5 integrated smoke cases");
     $finish;
   end
-  initial #30000 $fatal(1,"Timeout A%0d bypass=%b isolate=%b isolated=%b",case_id,bypassed,isolate,isolated);
+  initial begin
+    if ($test$plusargs("sweep")) #2000000; else #30000;
+    $fatal(1,"Timeout A%0d bypass=%b isolate=%b isolated=%b",case_id,bypassed,isolate,isolated);
+  end
 endmodule

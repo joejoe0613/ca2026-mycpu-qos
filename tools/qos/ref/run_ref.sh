@@ -6,7 +6,7 @@ root=$(cd ../../.. && pwd)
 mode=${1:-smoke}
 case "$mode" in
     unit) mode=smoke ;;
-    run|smoke|budget|integrated|check-pins) ;;
+    run|sweep|smoke|budget|integrated|check-pins) ;;
     *) echo "Unknown ref target: $mode" >&2; exit 2 ;;
 esac
 
@@ -59,13 +59,31 @@ simulate() (
     test -s "$stem.csv" && test -s "$stem.vcd" || exit 1
     echo "Output: $PWD/$stem.{csv,log,vcd}"
 )
+sweep() (
+    mkdir -p "$base/sweep"
+    cd "$base/sweep"
+    "$obj/Vtb_ref" +sweep | tee sweep.log
+    grep -q '^DONE sweep 1024' sweep.log
+    echo "Output: $PWD/{split.csv,support.csv,sweep.log}"
+)
+
 case "$mode" in
     smoke) simulate unit ;;
     budget|integrated) simulate "$mode" ;;
+    sweep) sweep ;;
     run)
         simulate unit
         simulate budget
         simulate integrated
-        echo "Level 3 complete: 5 smoke, 4 budget, 4 integrated reference cases"
+        sweep
+        # Validate fresh outputs before replacing the recorded traces.
+        bundle=$(mktemp -d "$base/check.XXXXXX")
+        trap 'rm -f "$bundle"/{split,support,budget,integrated}.csv; rmdir "$bundle"' EXIT
+        cp "$base/sweep/split.csv" "$base/sweep/support.csv" \
+           "$base/budget/budget.csv" "$base/integrated/integrated.csv" "$bundle/"
+        python3 -u "$root/scripts/qos/check_ref.py" "$bundle"
+        mkdir -p "$root/results/qos/ref"
+        cp "$bundle"/*.csv "$root/results/qos/ref/"
+        echo "Checked traces: results/qos/ref/"
         ;;
 esac
