@@ -1,11 +1,5 @@
-.PHONY: smoke
-smoke:
-	bash ./run_ref.sh
+.DEFAULT_GOAL := run
+.PHONY: run smoke budget integrated check-pins
 
-.PHONY: budget
-budget:
-	bash ./run_ref.sh budget
-
-.PHONY: integrated
-integrated:
-	bash ./run_ref.sh integrated
+run smoke budget integrated check-pins:
+	bash ./run_ref.sh $@

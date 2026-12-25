@@ -1,0 +1,12 @@
+[submodule "tools/qos/ref/axi_rt"]
+	path = tools/qos/ref/axi_rt
+	url = https://github.com/pulp-platform/axi_rt.git
+[submodule "tools/qos/ref/axi"]
+	path = tools/qos/ref/axi
+	url = https://github.com/pulp-platform/axi.git
+[submodule "tools/qos/ref/common_cells"]
+	path = tools/qos/ref/common_cells
+	url = https://github.com/pulp-platform/common_cells.git
+[submodule "tools/qos/ref/register_interface"]
+	path = tools/qos/ref/register_interface
+	url = https://github.com/pulp-platform/register_interface.git
