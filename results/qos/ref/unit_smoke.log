@@ -1,0 +1,25 @@
+START A1 t=130 ns bypass=1 imtu=0 budget=64
+ AR addr=00001000 beats=8 r_before=64
+PASS A1 AR=1 beats=8 upstream_RLAST=1 R=64 W=64
+START A2 t=430 ns bypass=0 imtu=0 budget=64
+ AR addr=00001000 beats=4 r_before=64
+ AR addr=00001010 beats=4 r_before=64
+PASS A2 AR=2 beats=8 upstream_RLAST=1 R=64 W=64
+START A3 t=740 ns bypass=0 imtu=1 budget=64
+ AR addr=00001000 beats=4 r_before=64
+ AR addr=00001010 beats=4 r_before=48
+PASS A3 AR=2 beats=8 upstream_RLAST=1 R=32 W=64
+START A4 t=1050 ns bypass=0 imtu=1 budget=64
+ AW addr=00001000 beats=4 w_before=64
+ AW addr=00001010 beats=4 w_before=48
+PASS A4 AW=2 WLAST=2 downstream_B=2 upstream_B=1 R=64 W=32
+START A5 t=1390 ns bypass=0 imtu=1 budget=32
+ AR addr=00001000 beats=4 r_before=32
+ AR addr=00001010 beats=4 r_before=16
+PASS A5 AR=2 beats=8 upstream_RLAST=1 R=0 W=32
+PASS A5 reload R=32 period=63 isolate=0
+PASS 5/5 integrated smoke cases
+- /home/bb613/projects/ca2026-mycpu-qos/tools/qos/ref/tb_ref.sv:220: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.046 2026-02-28
+- Verilator: $finish at 2us; walltime 0.004 s; speed 559.614 us/s
+- Verilator: cpu 0.004 s on 1 threads; allocated 7 MB
