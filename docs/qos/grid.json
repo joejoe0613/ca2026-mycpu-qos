@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "primary": {
+    "H": 2, "w": 0, "P": 4096, "WIN_START": 0, "WIN_LEN": 2048,
+    "LAT_MAX": 6, "G": 0, "GAP": 0, "budget_pct": null, "bg": "wfi"
+  },
+  "core": {
+    "H": [0, 1, 2, 4],
+    "f": [0.25, 0.5, 0.75],
+    "LAT_MAX": [6, 10, 18]
+  },
+  "slices": {
+    "wait1": {"w": 1},
+    "guard2": {"G": 2},
+    "quota75": {"budget_pct": 75},
+    "quota50": {"budget_pct": 50},
+    "loop": {"bg": "loop"},
+    "gap16": {"GAP": 16},
+    "gap64": {"GAP": 64}
+  },
+  "sizes": [1, 2, 4, 8, 16],
+  "configs": ["v0", "v1", "v2-b", "v2s", "v3"],
+  "finite_only": ["v2q-b"],
+  "CPU_RUN_MAX": 8,
+  "deadline_factor": 1.5,
+  "deadline_rule": "D = deadline_factor * idle_job_cycles(H,w), independent of f. Compare integer latency using 2*latency <= 3*idle_job_cycles. Keep D > WIN_LEN as INFEASIBLE_CPU.",
+  "budget_rule": "null means unlimited. Each direction gets 4*P*budget_pct/100 bytes per period, reloaded at phase zero.",
+  "workload": {
+    "name": "qos-periodic", "jobs": 200, "copy_bytes": 65536,
+    "repeat": true, "beat_bytes": 4, "tick_divisor": 1
+  },
+  "offsets": {
+    "origin": "E-P, one period before the first release at E",
+    "fixed_cycles": [0, 1025, 2055],
+    "fixed_rule": "0, P/4+1, P/2+7. Spread launch times and vary phase modulo 16.",
+    "fourth": "v1_boundary",
+    "rule": "For each point, sweep launch offsets from P-1 down to 0 excluding fixed offsets. Keep the first whose V1 trace shows a 16-beat DMA address handshake at E-1. Verify the edge and save offset and trace evidence in Task 3. Fail if none matches. Reuse all four offsets across configurations.",
+    "aggregation": "Mean throughput, worst offset for eligibility."
+  },
+  "v2s": {
+    "lead_delta_cycles": [-8, 0, 8],
+    "rule": "A = H + 16*(1+w) + G + L_isr. Use the maximum interrupt-to-effective-store latency over four offsets with DMA streaming under v1. Record idle latency separately. Apply each delta to A."
+  },
+  "calibration_file": "docs/qos/calibration.json",
+  "cpu_profile": "results/qos/cpu-profile.csv",
+  "negative_control": {
+    "H": [0, 1, 2, 4], "w": 0, "GAP": 0, "bg": "wfi",
+    "windows": false, "budget_pct": null, "cycles": 65536,
+    "copy_bytes": 65536, "repeat": true, "configs": ["v2-b", "v3"]
+  }
+}
