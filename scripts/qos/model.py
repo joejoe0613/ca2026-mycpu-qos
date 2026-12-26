@@ -86,10 +86,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--select", action="store_true")
     mode.add_argument("--dma-only", action="store_true")
+    mode.add_argument("--contention", action="store_true")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     if args.select:
         generate(args.out)
+    elif args.contention:
+        from contention import run
+        run(ROOT / "build/qos/contention" if args.out == OUT else args.out)
     else:
         from dma_model import run
         run(args.out)
